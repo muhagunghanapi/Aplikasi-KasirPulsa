@@ -1,0 +1,136 @@
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --text: #1c2536;
+  --muted: #6b7690;
+  --line: #e3e8f2;
+  --accent: #ff6a00;
+  --accent-dark: #e25b00;
+  --ok: #13a05f;
+  --bad: #d33b3b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 24px;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+.brand span { color: var(--accent); }
+
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.tab {
+  border: none; background: none; padding: 8px 14px;
+  border-radius: 8px; font-size: 15px; color: var(--muted); cursor: pointer;
+}
+.tab.active { background: #fff3ea; color: var(--accent-dark); font-weight: 600; }
+
+.balance { margin-left: auto; font-size: 14px; color: var(--muted); }
+.balance strong { color: var(--text); }
+
+main { max-width: 980px; margin: 0 auto; padding: 24px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.card h2 { margin: 0 0 16px; font-size: 17px; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.form-grid h2, .form-grid .preview, .form-grid .hint, .form-grid .btn-primary { grid-column: 1 / -1; }
+
+label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+
+input, select {
+  width: 100%; margin-top: 6px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: 8px;
+  font-size: 15px; font-family: inherit; background: #fff; color: var(--text);
+}
+input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+.hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+.hint.error { color: var(--bad); }
+.preview { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+
+.btn-primary {
+  background: var(--accent); color: #fff; border: none;
+  padding: 11px 20px; border-radius: 9px; font-size: 15px;
+  font-weight: 600; cursor: pointer;
+}
+.btn-primary:hover { background: var(--accent-dark); }
+
+.form-actions { grid-column: 1 / -1; display: flex; gap: 10px; flex-wrap: wrap; }
+
+.btn-ghost {
+  background: #fff; border: 1px solid var(--line); padding: 8px 14px;
+  border-radius: 8px; font-size: 14px; cursor: pointer; color: var(--text);
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+
+.btn-danger {
+  background: none; border: none; color: var(--bad);
+  cursor: pointer; font-size: 13px; padding: 4px 6px;
+}
+.btn-danger:hover { text-decoration: underline; }
+
+.list-title { font-size: 17px; margin: 0 0 14px; }
+
+.row {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 12px 16px; margin-bottom: 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px;
+}
+.row .main { font-weight: 600; }
+.row .sub { color: var(--muted); font-size: 13px; }
+.row .spacer { margin-left: auto; }
+.row .pill { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #eef2fa; color: var(--muted); }
+.row .pill.poin { background: #fff3d6; color: #d98300; }
+.row .pill.profit { background: #e7f6ee; color: var(--ok); }
+.row .pill.loss { background: #fdecec; color: var(--bad); }
+.amount { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.stat {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 12px; padding: 16px;
+}
+.stat .label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.stat .value { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stat .value.neg { color: var(--bad); }
+.stat .value.pos { color: var(--ok); }
+
+.backup-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.import-label { display: inline-block; margin: 0; font-weight: 400; }
+
+.empty { color: var(--muted); text-align: center; padding: 28px 0; }
+
+@media (max-width: 620px) {
+  .topbar { flex-wrap: wrap; gap: 10px 16px; padding: 12px 16px; }
+  .tabs { order: 3; width: 100%; }
+  .balance { margin-left: auto; }
+  main { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
