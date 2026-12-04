@@ -92,6 +92,7 @@ function initApp() {
   const db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
   const state = { products: [], members: [], transactions: [], deposits: [] };
   let editingId = null;
+  let loadPromise = null;
 
   const dtLocal = (d = new Date()) => {
     const p = (n) => String(n).padStart(2, "0");
@@ -273,28 +274,71 @@ function initApp() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  // --- Data ---
-  async function loadAll() {
+  // --- Data dengan perlindungan JWT ---
+async function loadAll() {
+  if (loadPromise) return loadPromise;
+
+  loadPromise = (async () => {
     try {
-      const [p, m, t, d] = await Promise.all([
+      const fetchAll = () => Promise.all([
         db.from("products").select("*").order("name"),
         db.from("members").select("*").order("name"),
         db.from("transactions").select("*"),
         db.from("deposits").select("*"),
       ]);
-      if (p.error) throw p.error;
-      if (m.error) throw m.error;
-      if (t.error) throw t.error;
-      if (d.error) throw d.error;
+
+      let [p, m, t, d] = await fetchAll();
+
+      let dataError = p.error || m.error || t.error || d.error;
+
+      // Jika JWT kedaluwarsa, minta token baru
+      if (
+        dataError &&
+        /jwt expired/i.test(dataError.message || "")
+      ) {
+        const {
+          data,
+          error: refreshError
+        } = await db.auth.refreshSession();
+
+        // Jika sesi tidak bisa diperbarui
+        if (refreshError || !data.session) {
+          await db.auth.signOut({ scope: "local" });
+
+          showAuth();
+
+          $("loginError").textContent =
+            "Sesi login berakhir. Silakan masuk kembali.";
+
+          return;
+        }
+
+        // Coba muat ulang data dengan token baru
+        [p, m, t, d] = await fetchAll();
+
+        dataError = p.error || m.error || t.error || d.error;
+      }
+
+      if (dataError) throw dataError;
+
       state.products = p.data || [];
       state.members = m.data || [];
       state.transactions = t.data || [];
       state.deposits = d.data || [];
+
       renderAll();
+
     } catch (err) {
       alert("Gagal memuat data: " + err.message);
     }
+  })();
+
+  try {
+    return await loadPromise;
+  } finally {
+    loadPromise = null;
   }
+}
 
   // --- Events ---
   $("loginForm").addEventListener("submit", async (e) => {
@@ -321,7 +365,6 @@ function initApp() {
   };
 
   $("refreshBtn").onclick = loadAll;
-  window.addEventListener("focus", () => { if (!$("app").hidden) loadAll(); });
 
   $("trxProduct").addEventListener("change", fillFromProduct);
   $("trxMember").addEventListener("change", updatePreview);
